@@ -53,3 +53,35 @@ func NewMongoClient(url string) *mongo.Client {
 	return client
 }
 ```
+
+How to create and send a connection to target handler/router ?
+
+Create a connection
+```
+var url = flag.String("url", "mongodb://user:pass@167.172.76.207:27017", "Host") 
+
+func main() {
+	// Connect to mongodb
+	flag.Parse()
+	client := demo.NewMongoClient(*url)
+
+	app := demo.NewRouter()
+	demo.NewHello(app, client)
+}
+```
+
+hello.go => receive a connection
+```
+func NewHello(app *fiber.App, client *mongo.Client) {
+	app.Get("/", helloHandler(client))
+}
+
+func helloHandler(client *mongo.Client) fiber.Handler {
+	return func(c *fiber.Ctx) error {
+		return c.JSON(fiber.Map{
+			"message": "Hello API",
+		})
+	}
+}
+
+```
