@@ -35,3 +35,36 @@ Go to url=http://localhost:3000/
   "message": "Hello API"
 }
 ```
+
+## Step 2 :: Working with Panic and recover
+
+```
+func main() {
+	app := fiber.New()
+	app.Get("/panic", withPanic)
+	log.Fatal(app.Listen(":3000"))
+}
+
+func withPanic(c *fiber.Ctx) error {
+	panic("Some error")
+}
+```
+
+Go to url=http://localhost:3000/panic and see result !!
+
+Fixed issue with [recover middleware](https://docs.gofiber.io/api/middleware/recover)
+```
+import (
+	"log"
+
+	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v2/middleware/recover"
+)
+
+func main() {
+	app := fiber.New()
+	app.Use(recover.New())
+
+	app.Get("/panic", withPanic)
+}
+```
