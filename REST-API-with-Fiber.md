@@ -68,3 +68,49 @@ func main() {
 	app.Get("/panic", withPanic)
 }
 ```
+
+## Step 3 :: Refactor from main.go
+* main.go
+* router.go
+* hello.go
+
+### router.go
+* Create router and config middleware
+```
+import "github.com/gofiber/fiber/v2"
+import "github.com/gofiber/fiber/v2/middleware/recover"
+
+func NewRouter() *fiber.App {
+	app := fiber.New()
+	app.Use(recover.New())
+	return app
+}
+```
+
+### hello.go
+* Manage handler and add routing for hello
+```
+import "github.com/gofiber/fiber/v2"
+
+func NewHello(app *fiber.App) {
+	app.Get("/", helloHandler)
+}
+
+func helloHandler(c *fiber.Ctx) error {
+	return c.JSON(fiber.Map{
+		"message": "Hello API",
+	})
+}
+```
+
+### main.go
+* Start program
+
+```
+func main() {
+	app := demo.NewRouter()
+	demo.NewHello(app)
+	log.Fatal(app.Listen(":3000"))
+}
+```
+
