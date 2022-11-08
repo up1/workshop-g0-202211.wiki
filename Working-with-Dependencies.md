@@ -61,7 +61,7 @@ How to create and send a connection to target handler/router ?
 
 Create a connection
 ```
-var url = flag.String("url", "mongodb://user:pass@167.172.76.207:27017", "Host") 
+var url = flag.String("url", "mongodb://user:pass@128.199.205.113:27017", "Host") 
 
 func main() {
 	// Connect to mongodb
