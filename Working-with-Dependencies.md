@@ -55,6 +55,9 @@ func NewMongoClient(url string) *mongo.Client {
 ```
 
 How to create and send a connection to target handler/router ?
+* Global variable
+* Dependency injection
+* Context
 
 Create a connection
 ```
