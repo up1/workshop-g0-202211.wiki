@@ -145,3 +145,33 @@ func TestSuccessWithHello(t *testing.T) {
 }
 ```
 
+## Step 5 :: Add [graceful shutdown](https://github.com/gofiber/fiber/issues/899)
+```
+package main
+
+import (
+	"fmt"
+	"log"
+	"os"
+	"os/signal"
+
+	"demo"
+)
+
+func main() {
+	app := demo.NewRouter()
+	demo.NewHello(app)
+
+	c := make(chan os.Signal, 1)
+        signal.Notify(c, os.Interrupt)
+        go func() {
+                <-c
+                fmt.Println("Gracefully shutting down...")
+                _ = app.Shutdown()
+        }()
+
+	log.Fatal(app.Listen(":3000"))
+}
+
+```
+
