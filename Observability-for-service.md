@@ -160,8 +160,28 @@ func InitializeLogger() {
 }
 ```
 
+Initial Logging
+```
+demo.InitializeLogger()
+```
+
 Usage
 ```
 demo.Logger.Info("Hello World")
 demo.Logger.Error("Not able to reach target.",zap.String("url", "somkiat.cc"))
+```
+
+With tracing
+```
+func helloHandler(client *mongo.Client) fiber.Handler {
+	return func(c *fiber.Ctx) error {
+
+		_, span := tracer.Start(c.Context(), "helloHandler", oteltrace.WithAttributes(attribute.String("layer", "handler")))
+		defer span.End()
+
+		Logger.Info("demo", zap.String("traceId", span.SpanContext().TraceID().String()))
+
+		
+	}
+}
 ```
