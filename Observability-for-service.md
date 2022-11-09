@@ -186,6 +186,15 @@ func CallExternalApi(ctx context.Context) {
 }
 ```
 
+Other Service Handler
+```
+func OtherHandler(c *fiber.Ctx) error {
+	span := trace.SpanFromContext(c.Context())
+	defer span.End()
+	return c.JSON(http.StatusOK, HelloResponse{})
+}
+```
+
 
 ## Centralized logging
 * [Zap](https://github.com/uber-go/zap)
