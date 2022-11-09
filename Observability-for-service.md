@@ -153,6 +153,39 @@ func todoNext(ctx context.Context) {
 }
 ```
 
+Call External Service
+```
+func CallExternalApi(ctx context.Context) {
+	_, span := tracer.Start(ctx, "CallExternalApi")
+	defer span.End()
+
+	var body []byte
+	client := http.Client{Transport: otelhttp.NewTransport(http.DefaultTransport)}
+	tr := otel.Tracer("hello/gateway")
+	err := func(ctx context.Context) error {
+		ctx, span := tr.Start(ctx, "say hello", trace.WithAttributes(semconv.PeerServiceKey.String("other-service")))
+		defer span.End()
+
+		ctx = httptrace.WithClientTrace(ctx, otelhttptrace.NewClientTrace(ctx))
+		req, _ := http.NewRequestWithContext(ctx, "GET", "http://localhost:1324", nil)
+
+		res, err := client.Do(req)
+		if err != nil {
+			panic(err)
+		}
+		body, err = ioutil.ReadAll(res.Body)
+		_ = res.Body.Close()
+
+		return err
+	}(ctx)
+
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Printf("Response Received: %s\n", body)
+}
+```
+
 
 ## Centralized logging
 * [Zap](https://github.com/uber-go/zap)
