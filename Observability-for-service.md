@@ -80,6 +80,9 @@ defer func ()  {
 ```
 Add middleware
 ```
+import "github.com/gofiber/contrib/otelfiber"
+
+app.Use(otelfiber.Middleware("my-server"))
 ```
 
 Using in handler
