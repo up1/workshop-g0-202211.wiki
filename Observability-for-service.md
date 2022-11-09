@@ -26,6 +26,87 @@ Access url of metric = http://localhost:3000/metrics
 * [OpenTelemetry for Fiber](https://github.com/gofiber/contrib/tree/main/otelfiber)
 
 
+tracer.go with Zipkin + OpenTelemetry
+```
+import (
+	"log"
+	"os"
+
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/exporters/zipkin"
+	"go.opentelemetry.io/otel/propagation"
+	"go.opentelemetry.io/otel/sdk/resource"
+	sdktrace "go.opentelemetry.io/otel/sdk/trace"
+	semconv "go.opentelemetry.io/otel/semconv/v1.4.0"
+)
+
+var logger = log.New(os.Stderr, "zipkin-example", log.Ldate|log.Ltime|log.Llongfile)
+
+func InitTracer(url string, service_name string) (*sdktrace.TracerProvider, error) {
+	exporter, err := zipkin.New(
+		url,
+		zipkin.WithLogger(logger),
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	batcher := sdktrace.NewBatchSpanProcessor(exporter)
+
+	tp := sdktrace.NewTracerProvider(
+		sdktrace.WithSpanProcessor(batcher),
+		sdktrace.WithResource(resource.NewWithAttributes(
+			semconv.SchemaURL,
+			semconv.ServiceNameKey.String(service_name),
+		)),
+	)
+	otel.SetTracerProvider(tp)
+	otel.SetTextMapPropagator(propagation.NewCompositeTextMapPropagator(propagation.TraceContext{}, propagation.Baggage{}))
+
+	return tp, nil
+}
+```
+
+Initial tracer
+```
+// Tracer
+tp, err := demo.InitTracer("http://zipkin:9411/api/v2/spans", "demo-api")
+if err != nil {
+	log.Fatal(err)
+}
+defer func ()  {
+	tp.Shutdown(context.Background())
+}()
+```
+Add middleware
+```
+```
+
+Using in handler
+```
+import (
+	"net/http"
+
+	"github.com/labstack/echo/v4"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
+	oteltrace "go.opentelemetry.io/otel/trace"
+)
+
+var tracer = otel.Tracer("demo-api")
+
+
+func GetUserHandler(service *UserService) echo.HandlerFunc {
+	return func(c echo.Context) error {
+		_, span := tracer.Start(c.Request().Context(), "GetUserHandler", oteltrace.WithAttributes(attribute.String("layer", "handler")))
+		defer span.End()
+		...
+	}
+}
+```
+
+
+
 ## 3. Centralized logging
 * [Zap](https://github.com/uber-go/zap)
 * [Go-zap with tracing](https://github.com/opentracing-contrib/go-zap)
