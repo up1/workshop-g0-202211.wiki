@@ -81,7 +81,7 @@ func InitTracer(url string, service_name string) (*sdktrace.TracerProvider, erro
 Initial tracer
 ```
 // Tracer
-tp, err := demo.InitTracer("http://zipkin:9411/api/v2/spans", "demo-api")
+tp, err := demo.InitTracer("http://128.199.205.113:9411/api/v2/spans", "demo-api")
 if err != nil {
 	log.Fatal(err)
 }
@@ -99,9 +99,8 @@ app.Use(otelfiber.Middleware("my-server"))
 Using in handler
 ```
 import (
-	"net/http"
-
-	"github.com/labstack/echo/v4"
+	"github.com/gofiber/fiber/v2"
+	"go.mongodb.org/mongo-driver/mongo"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
 	oteltrace "go.opentelemetry.io/otel/trace"
@@ -109,16 +108,18 @@ import (
 
 var tracer = otel.Tracer("demo-api")
 
+func helloHandler(client *mongo.Client) fiber.Handler {
+	return func(c *fiber.Ctx) error {
 
-func GetUserHandler(service *UserService) echo.HandlerFunc {
-	return func(c echo.Context) error {
-		_, span := tracer.Start(c.Request().Context(), "GetUserHandler", oteltrace.WithAttributes(attribute.String("layer", "handler")))
+		_, span := tracer.Start(c.Context(), "helloHandler", oteltrace.WithAttributes(attribute.String("layer", "handler")))
 		defer span.End()
-		...
+
+		return c.JSON(fiber.Map{
+			"message": "Hello API",
+		})
 	}
 }
 ```
-
 
 
 ## Centralized logging
