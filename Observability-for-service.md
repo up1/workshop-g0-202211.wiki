@@ -61,5 +61,4 @@ Usage
 ```
 demo.Logger.Info("Hello World")
 demo.Logger.Error("Not able to reach target.",zap.String("url", "somkiat.cc"))
-}
 ```
