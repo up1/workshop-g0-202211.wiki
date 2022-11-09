@@ -1,4 +1,15 @@
-## 1. Application metric
+# Observability for service
+* Health check
+* Application metric
+* Distributed tracing
+* Centralized logging
+
+## Health check
+* Liveness
+* Readiness
+
+
+## Application metric
 * [Prometheus](https://prometheus.io/)
 * [Fiber's middleware for Prometheus](fiberprometheus)
 
@@ -21,7 +32,7 @@ func NewRouter() *fiber.App {
 Access url of metric = http://localhost:3000/metrics
 
 
-## 2. Distributed tracing
+## Distributed tracing
 * [Zipkin](https://zipkin.io/) or [Jaeger](https://www.jaegertracing.io/)
 * [OpenTelemetry for Fiber](https://github.com/gofiber/contrib/tree/main/otelfiber)
 
@@ -110,7 +121,7 @@ func GetUserHandler(service *UserService) echo.HandlerFunc {
 
 
 
-## 3. Centralized logging
+## Centralized logging
 * [Zap](https://github.com/uber-go/zap)
 * [Go-zap with tracing](https://github.com/opentracing-contrib/go-zap)
 
