@@ -136,7 +136,7 @@ var tracer = otel.Tracer("demo-api")
 func helloHandler(client *mongo.Client) fiber.Handler {
 	return func(c *fiber.Ctx) error {
 
-		_, span := tracer.Start(c.Context(), "helloHandler", oteltrace.WithAttributes(attribute.String("layer", "handler")))
+		_, span := tracer.Start(c.UserContext(), "helloHandler", oteltrace.WithAttributes(attribute.String("layer", "handler")))
 		defer span.End()
 
 		return c.JSON(fiber.Map{
@@ -156,18 +156,18 @@ func todoNext(ctx context.Context) {
 Call External Service
 ```
 func CallExternalApi(ctx context.Context) {
-	_, span := tracer.Start(ctx, "CallExternalApi")
+	ctx, span := tracer.Start(ctx, "CallExternalApi")
 	defer span.End()
 
 	var body []byte
 	client := http.Client{Transport: otelhttp.NewTransport(http.DefaultTransport)}
 	tr := otel.Tracer("hello/gateway")
 	err := func(ctx context.Context) error {
-		ctx, span := tr.Start(ctx, "say hello", trace.WithAttributes(semconv.PeerServiceKey.String("other-service")))
+		ctx, span := tr.Start(ctx, "say hello", oteltrace.WithAttributes(semconv.PeerServiceKey.String("other-service")))
 		defer span.End()
 
 		ctx = httptrace.WithClientTrace(ctx, otelhttptrace.NewClientTrace(ctx))
-		req, _ := http.NewRequestWithContext(ctx, "GET", "http://localhost:1324", nil)
+		req, _ := http.NewRequestWithContext(ctx, "GET", "http://localhost:4000", nil)
 
 		res, err := client.Do(req)
 		if err != nil {
@@ -188,10 +188,15 @@ func CallExternalApi(ctx context.Context) {
 
 Other Service Handler
 ```
-func OtherHandler(c *fiber.Ctx) error {
-	span := trace.SpanFromContext(c.Context())
+var tracer = otel.Tracer("other-api")
+
+func otherHandler(c *fiber.Ctx) error {
+	_, span := tracer.Start(c.UserContext(), "other-service")
 	defer span.End()
-	return c.JSON(http.StatusOK, HelloResponse{})
+
+	return c.JSON(fiber.Map{
+		"message": "Call other api",
+	})
 }
 ```
 
