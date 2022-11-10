@@ -36,7 +36,7 @@ func checkDependencies(c *fiber.Ctx) error {
 
 ## Application metric
 * [Prometheus](https://prometheus.io/)
-* [Fiber's middleware for Prometheus](fiberprometheus)
+* [Fiber's middleware for Prometheus](https://github.com/ansrivas/fiberprometheus)
 
 ```
 import (
